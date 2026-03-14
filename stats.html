@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Analytics | Cyber Sentinel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { 
+            --bg-light: #f8faff; 
+            --card-bg: #ffffff; 
+            --accent: #54a0ff; 
+            --text-main: #2d3436; 
+            --text-muted: #636e72;
+        }
+        body { background: var(--bg-light); color: var(--text-main); font-family: 'Roboto Mono'; margin: 0; }
+        .navbar { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 1.5rem 3rem; 
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+        }
+        .nav-links a { color: var(--text-main); text-decoration: none; margin-left: 2rem; font-family: 'Orbitron'; font-size: 0.8rem; }
+        .container { max-width: 1200px; margin: 3rem auto; padding: 0 2rem; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .card { 
+            background: var(--card-bg); 
+            padding: 2rem; 
+            border-radius: 12px; 
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+        h1, h2 { font-family: 'Orbitron'; margin-bottom: 2rem; color: var(--text-main); }
+        .top-ips { list-style: none; }
+        .top-ips li { display: flex; justify-content: space-between; padding: 0.8rem 0; border-bottom: 1px solid rgba(0,0,0,0.02); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1 style="font-size: 1.2rem;">ANALYTICS CENTER</h1>
+        <div class="nav-links"><a href="/">DASHBOARD</a><a href="/stats">ANALYTICS</a><a href="/architecture">ARCHITECTURE</a></div>
+    </nav>
+    <div class="container">
+        <h2>Threat Landscape</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Attack Trend (Timeline)</h3>
+                <canvas id="trendChart"></canvas>
+            </div>
+            <div class="card">
+                <h3>Top Attacker IPs</h3>
+                <ul id="top-ips" class="top-ips">
+                    <li><span>185.12.44.1</span> <span style="color: var(--accent)">42 Attacks</span></li>
+                    <li><span>92.242.1.11</span> <span style="color: var(--accent)">38 Attacks</span></li>
+                    <li><span>102.1.55.9</span> <span style="color: var(--accent)">12 Attacks</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <script>
+        const ctx = document.getElementById('trendChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00'],
+                datasets: [{
+                    label: 'Attacks Detected',
+                    data: [12, 19, 3, 5, 2, 3],
+                    borderColor: '#00d2ff',
+                    backgroundColor: 'rgba(0, 210, 255, 0.1)',
+                    fill: true
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } } } }
+        });
+    </script>
+</body>
+</html>

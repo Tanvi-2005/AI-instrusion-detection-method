@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Sentinel | Professional AI-IDS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-light: #f8faff;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --accent-primary: #54a0ff;
+            --accent-danger: #ff6b6b;
+            --accent-warning: #feca57;
+            --accent-success: #1dd1a1;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --glass-border: rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg-light);
+            color: var(--text-main);
+            font-family: 'Roboto Mono', monospace;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(84, 160, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 107, 107, 0.08) 0%, transparent 40%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 3rem;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            margin-left: 2rem;
+            font-size: 0.8rem;
+            font-family: 'Orbitron';
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--accent-primary); }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            color: var(--text-main);
+        }
+
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            transition: transform 0.3s;
+        }
+
+        .card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.06); }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--accent-primary);
+        }
+
+        .card.danger::before { background: var(--accent-danger); }
+        .card.warning::before { background: var(--accent-warning); }
+
+        .stat-label { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: bold; }
+        .stat-value { font-size: 1.8rem; font-weight: bold; font-family: 'Orbitron'; color: var(--text-main); }
+
+        .main-content { display: grid; grid-template-columns: 2.5fr 1fr; gap: 1.5rem; }
+
+        .attack-log { table-layout: fixed; width: 100%; border-collapse: collapse; }
+        .attack-log th { text-align: left; padding: 1rem; color: var(--text-muted); font-size: 0.7rem; border-bottom: 1px solid var(--glass-border); }
+        .attack-log td { padding: 1rem; border-bottom: 1px solid rgba(0,0,0,0.02); font-size: 0.85rem; color: var(--text-main); }
+
+        .tag { padding: 4px 8px; border-radius: 4px; font-size: 0.65rem; font-weight: bold; background: #f0f2f5; }
+        .tag-danger { color: #d63031; border: 1px solid var(--accent-danger); background: rgba(255,107,107,0.1); }
+        .tag-success { color: #00b894; border: 1px solid var(--accent-success); background: rgba(29,209,161,0.1); }
+
+        .popup {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: white;
+            color: var(--text-main);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 5px solid var(--accent-danger);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 2000;
+            animation: slideIn 0.3s ease-out;
+            max-width: 350px;
+        }
+
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        .metric-item { display: flex; justify-content: space-between; margin-bottom: 0.8rem; font-size: 0.8rem; }
+        .metric-val { color: var(--accent-primary); font-family: 'Orbitron'; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>CYBER SENTINEL <span style="font-weight: 300; font-size: 0.6rem; color: var(--accent-primary);">v2.0 PROFESSIONAL</span></h1>
+        <div class="nav-links">
+            <a href="/">DASHBOARD</a>
+            <a href="/stats">ANALYTICS</a>
+            <a href="/architecture">ARCHITECTURE</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="grid">
+            <div class="card">
+                <div class="stat-label">TOTAL ANALYSED</div>
+                <div class="stat-value" id="total-packets">0</div>
+            </div>
+            <div class="card danger">
+                <div class="stat-label">THREATS IDENTIFIED</div>
+                <div class="stat-value" id="total-alerts" style="color: var(--accent-danger)">0</div>
+            </div>
+            <div class="card warning">
+                <div class="stat-label">IPs BLACKLISTED</div>
+                <div class="stat-value" id="blocked-count" style="color: var(--accent-warning)">0</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">SYSTEM HEALTH</div>
+                <div class="stat-value" style="color: var(--accent-success)">OPTIMAL</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="card" style="padding: 0;">
+                <div style="padding: 1.5rem; border-bottom: 1px solid var(--glass-border);">
+                    <h3 style="font-family: Orbitron; font-size: 0.9rem;">REAL-TIME THREAT LOGS</h3>
+                </div>
+                <table class="attack-log">
+                    <thead>
+                        <tr>
+                            <th>TIMESTAMP</th>
+                            <th>SOURCE IP</th>
+                            <th>PROTOCOL</th>
+                            <th>ATTACK TYPE</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alerts-table"></tbody>
+                </table>
+            </div>
+
+            <div>
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <h3 style="font-family: Orbitron; font-size: 0.9rem; margin-bottom: 1.5rem;">MODEL PERFORMANCE</h3>
+                    <div id="metrics-container">
+                        <div class="metric-item"><span>Accuracy</span><span class="metric-val" id="m-acc">--</span></div>
+                        <div class="metric-item"><span>Precision</span><span class="metric-val" id="m-prec">--</span></div>
+                        <div class="metric-item"><span>Recall</span><span class="metric-val" id="m-rec">--</span></div>
+                        <div class="metric-item"><span>F1-Score</span><span class="metric-val" id="m-f1">--</span></div>
+                        <div style="font-size: 0.6rem; color: #555; margin-top: 1rem;">ALGO: <span id="m-algo" style="color: var(--accent-primary)">RANDOM FOREST</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="font-family: Orbitron; font-size: 0.9rem; margin-bottom: 1.5rem;">ATTACK DISTRIBUTION</h3>
+                    <canvas id="threatChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="alarm-popup" class="popup">
+        <h4 style="font-family: Orbitron; margin-bottom: 0.5rem;">🚨 THREAT DETECTED</h4>
+        <p id="alarm-msg" style="font-size: 0.8rem;"></p>
+    </div>
+
+    <script>
+        let threatChart;
+        let lastAlertCount = 0;
+
+        function showPopup(msg) {
+            const p = document.getElementById('alarm-popup');
+            document.getElementById('alarm-msg').innerText = msg;
+            p.style.display = 'block';
+            setTimeout(() => { p.style.display = 'none'; }, 5000);
+        }
+
+        async function updateDashboard() {
+            try {
+                const res = await fetch('/api/stats');
+                const data = await res.json();
+
+                document.getElementById('total-packets').innerText = data.total_packets.toLocaleString();
+                document.getElementById('total-alerts').innerText = data.total_alerts.toLocaleString();
+                document.getElementById('blocked-count').innerText = data.blocked_count;
+
+                // Model Metrics
+                if(data.metrics.accuracy) {
+                    document.getElementById('m-acc').innerText = (data.metrics.accuracy * 100).toFixed(1) + '%';
+                    document.getElementById('m-prec').innerText = (data.metrics.precision * 100).toFixed(1) + '%';
+                    document.getElementById('m-rec').innerText = (data.metrics.recall * 100).toFixed(1) + '%';
+                    document.getElementById('m-f1').innerText = (data.metrics.f1_score * 100).toFixed(1) + '%';
+                    document.getElementById('m-algo').innerText = data.metrics.model_name.toUpperCase();
+                }
+
+                // Table
+                const tbody = document.getElementById('alerts-table');
+                tbody.innerHTML = '';
+                data.recent_alerts.reverse().forEach(a => {
+                    const row = `<tr>
+                        <td>${a.timestamp.split(' ')[1]}</td>
+                        <td style="color: var(--accent-primary)">${a.src_ip}</td>
+                        <td>${a.protocol.toUpperCase()}</td>
+                        <td><span class="tag tag-danger">${a.attack_type}</span></td>
+                        <td><span class="tag ${a.status === 'BLOCKED' ? 'tag-danger' : 'tag-success'}">${a.status}</span></td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+
+                // Popup if new alert
+                if(data.total_alerts > lastAlertCount && lastAlertCount > 0) {
+                    showPopup(`Detected ${data.recent_alerts[0].attack_type} from ${data.recent_alerts[0].src_ip}`);
+                }
+                lastAlertCount = data.total_alerts;
+
+                updateChart(data.distribution);
+            } catch(e) {}
+        }
+
+        function updateChart(dist) {
+            const labels = Object.keys(dist);
+            const vals = Object.values(dist);
+            if(!threatChart) {
+                const ctx = document.getElementById('threatChart').getContext('2d');
+                threatChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: { labels, datasets: [{ data: vals, backgroundColor: ['#ff0055', '#00d2ff', '#00ff88', '#ffcc00', '#9900ff'], borderWidth: 0 }] },
+                    options: { plugins: { legend: { labels: { color: '#888', font: { size: 10 } } } } }
+                });
+            } else {
+                threatChart.data.labels = labels;
+                threatChart.data.datasets[0].data = vals;
+                threatChart.update();
+            }
+        }
+
+        setInterval(updateDashboard, 2000);
+        updateDashboard();
+    </script>
+</body>
+</html>
